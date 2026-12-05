@@ -1,0 +1,5 @@
+TerminalSetup/bin/
+TerminalSetup/obj/
+TerminalSetup/publish/
+*.user
+.vs/
