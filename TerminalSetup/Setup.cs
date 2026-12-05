@@ -151,35 +151,13 @@ public static partial class Setup
     {
         var msgs = new List<string>();
         anyFound = false;
-        string[] candidates =
-        [
-            Path.Combine(LocalAppData, @"Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"),
-            Path.Combine(LocalAppData, @"Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState\settings.json"),
-            Path.Combine(LocalAppData, @"Microsoft\Windows Terminal\settings.json"),
-        ];
 
-        foreach (var p in candidates.Where(File.Exists))
+        foreach (var p in TerminalSettingsFiles())
         {
             anyFound = true;
             try
             {
-                var raw = File.ReadAllText(p);
-                var root = JsonNode.Parse(raw, null, new JsonDocumentOptions
-                {
-                    CommentHandling = JsonCommentHandling.Skip,
-                    AllowTrailingCommas = true,
-                })?.AsObject() ?? throw new InvalidDataException("settings.json vacio");
-
-                // "profiles" puede ser objeto {defaults, list} o el formato antiguo (array)
-                if (root["profiles"] is JsonArray legacy)
-                {
-                    root.Remove("profiles");
-                    root["profiles"] = new JsonObject { ["defaults"] = new JsonObject(), ["list"] = legacy };
-                }
-                var profiles = root["profiles"] as JsonObject ?? new JsonObject();
-                root["profiles"] = profiles;
-                var defaults = profiles["defaults"] as JsonObject ?? new JsonObject();
-                profiles["defaults"] = defaults;
+                var root = LoadTerminalSettings(p, out var defaults);
                 var font = defaults["font"] as JsonObject ?? new JsonObject();
                 defaults["font"] = font;
 
@@ -191,14 +169,8 @@ public static partial class Setup
                 font["face"] = FontFamily;
                 defaults.Remove("fontFace"); // clave antigua, chocaria con font.face
 
-                var bak = $"{p}.backup-{DateTime.Now:yyyyMMdd-HHmmss}";
-                File.Copy(p, bak, overwrite: true);
-                File.WriteAllText(p, root.ToJsonString(new JsonSerializerOptions
-                {
-                    WriteIndented = true,
-                    Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-                }), new UTF8Encoding(false));
-                msgs.Add($"Fuente configurada en Windows Terminal (copia: {Path.GetFileName(bak)})");
+                var bak = SaveTerminalSettings(p, root);
+                msgs.Add($"Fuente configurada en Windows Terminal{(bak != null ? $" (copia: {Path.GetFileName(bak)})" : "")}");
             }
             catch (Exception ex)
             {
@@ -206,6 +178,63 @@ public static partial class Setup
             }
         }
         return msgs;
+    }
+
+    /// <summary>settings.json de Windows Terminal (estable, Preview y sin empaquetar) que existen.</summary>
+    public static List<string> TerminalSettingsFiles() =>
+        new[]
+        {
+            Path.Combine(LocalAppData, @"Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"),
+            Path.Combine(LocalAppData, @"Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState\settings.json"),
+            Path.Combine(LocalAppData, @"Microsoft\Windows Terminal\settings.json"),
+        }.Where(File.Exists).ToList();
+
+    /// <summary>Lee settings.json y devuelve la raiz y profiles.defaults (los crea si faltan).</summary>
+    public static JsonObject LoadTerminalSettings(string path, out JsonObject defaults)
+    {
+        var root = JsonNode.Parse(File.ReadAllText(path), null, new JsonDocumentOptions
+        {
+            CommentHandling = JsonCommentHandling.Skip,
+            AllowTrailingCommas = true,
+        })?.AsObject() ?? throw new InvalidDataException("settings.json vacio");
+
+        // "profiles" puede ser objeto {defaults, list} o el formato antiguo (array)
+        if (root["profiles"] is JsonArray legacy)
+        {
+            root.Remove("profiles");
+            root["profiles"] = new JsonObject { ["defaults"] = new JsonObject(), ["list"] = legacy };
+        }
+        var profiles = root["profiles"] as JsonObject ?? new JsonObject();
+        root["profiles"] = profiles;
+        defaults = profiles["defaults"] as JsonObject ?? new JsonObject();
+        profiles["defaults"] = defaults;
+        return root;
+    }
+
+    private static readonly HashSet<string> BackedUp = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Copia de seguridad del archivo (una sola vez por ejecucion, para no llenar la carpeta
+    /// de copias al probar varios esquemas). Devuelve la ruta de la copia o null si ya se hizo.
+    /// </summary>
+    public static string? BackupOnce(string path)
+    {
+        if (!File.Exists(path) || !BackedUp.Add(path)) return null;
+        var bak = $"{path}.backup-{DateTime.Now:yyyyMMdd-HHmmss}";
+        File.Copy(path, bak, overwrite: true);
+        return bak;
+    }
+
+    /// <summary>Guarda settings.json (respaldo antes: al reescribirlo se pierden los comentarios).</summary>
+    public static string? SaveTerminalSettings(string path, JsonObject root)
+    {
+        var bak = BackupOnce(path);
+        File.WriteAllText(path, root.ToJsonString(new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        }), new UTF8Encoding(false));
+        return bak;
     }
 
     // ---------------------------------------------------------------- modulos
@@ -292,35 +321,33 @@ public static partial class Setup
             l.AddRange(["# --- Oh My Posh desactivado ---", ""]);
         }
 
-        if (mode != ProfileMode.Minimal)
-        {
-            l.AddRange(
-            [
-                "# --- Terminal-Icons ---",
-                "if (Get-Module -ListAvailable -Name Terminal-Icons) {",
-                "    Import-Module Terminal-Icons -ErrorAction SilentlyContinue",
-                "}",
-                "",
-            ]);
-        }
-
+        // Sin Get-Module -ListAvailable (recorre todas las carpetas de modulos en cada arranque)
         l.AddRange(
         [
-            "# --- PSReadLine ---",
-            "if (Get-Module -ListAvailable -Name PSReadLine) {",
-            "    Import-Module PSReadLine -ErrorAction SilentlyContinue",
-            "    if ((Get-Module PSReadLine).Version -ge [version]'2.2.0') {",
-            "        Set-PSReadLineOption -PredictionSource History",
-            "        Set-PSReadLineOption -PredictionViewStyle ListView",
+            "# --- PSReadLine (PowerShell ya lo carga; en 5.1 puede ser la 2.0 del sistema) ---",
+            "$psrl = Get-Module PSReadLine",
+            "if (-not $psrl) { $psrl = Import-Module PSReadLine -PassThru -ErrorAction SilentlyContinue }",
+            "if ($psrl) {",
+            "    if ($psrl.Version -ge [version]'2.2.0') {",
+            "        Set-PSReadLineOption -PredictionSource History -PredictionViewStyle ListView -ErrorAction SilentlyContinue",
             "    }",
+            "    Set-PSReadLineOption -BellStyle None",
             "    Set-PSReadLineKeyHandler -Key Tab       -Function MenuComplete",
             "    Set-PSReadLineKeyHandler -Key UpArrow   -Function HistorySearchBackward",
             "    Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward",
-            "    Set-PSReadLineOption -BellStyle None",
             "}",
+            "Remove-Variable psrl",
             "",
-            "# --- z ---",
-            "if (Get-Module -ListAvailable -Name z) { Import-Module z -ErrorAction SilentlyContinue }",
+        ]);
+
+        // Terminal-Icons tarda ~1,5 s en importarse: se carga cuando el prompt ya esta visible
+        var lazy = mode == ProfileMode.Minimal ? new[] { "z" } : new[] { "Terminal-Icons", "z" };
+        l.Add($"# --- {string.Join(" y ", lazy)}: se cargan cuando el prompt ya está visible ---");
+        l.Add("$null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -MaxTriggerCount 1 -Action {");
+        l.AddRange(lazy.Select(m => $"    Import-Module {m} -Global -ErrorAction SilentlyContinue"));
+        l.AddRange(
+        [
+            "}",
             "",
             "# --- Aliases ---",
             "Set-Alias -Name ll -Value Get-ChildItem",

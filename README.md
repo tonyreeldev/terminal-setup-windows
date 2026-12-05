@@ -45,6 +45,7 @@ La carpeta `publish/` se copia tal cual a otro equipo y se ejecuta `TerminalSetu
 1. Ejecuta `TerminalSetup.exe`. **No pide permisos de administrador al inicio**: corre como tu usuario, y solo si winget necesita instalar algo para todo el equipo (p. ej. PowerShell 7) aparece la ventana UAC.
 2. Los 7 pasos se ejecutan automáticamente; el progreso se ve en el panel izquierdo y el detalle en la pestaña **Instalación**.
 3. Al terminar se abre la pestaña **Tema** para elegir el prompt.
+4. En la pestaña **Colores** se elige, aparte, el esquema de colores de Windows Terminal y WezTerm.
 
 Opcional: `TerminalSetup.exe --theme <nombre>` abre la pestaña Tema directamente en ese tema.
 
@@ -86,6 +87,33 @@ El texto del log se puede seleccionar y copiar. Las rutas se muestran abreviadas
 El preview se genera en local con `oh-my-posh print primary` y se pinta con sus colores ANSI y la Nerd Font, así que no necesita internet. Si el prompt tiene una parte derecha que no cabe en el ancho del preview, Oh My Posh la oculta, igual que en un terminal así de estrecho; al redimensionar la ventana se regenera.
 
 Al abrir el instalador de nuevo, la pestaña Tema empieza en el tema que ya usa tu perfil.
+
+### Pestaña Colores
+
+El tema de Oh My Posh (pestaña Tema) es el prompt y va en el perfil de PowerShell. El **esquema de colores** es otra cosa: es de la ventana del terminal (fondo, texto, cursor y los 16 colores ANSI) y se configura en cada terminal. Esta pestaña lo cambia en **Windows Terminal** y en **WezTerm**.
+
+| Control | Acción |
+|---------|--------|
+| Anterior / Siguiente, −10 / +10 | Recorre los esquemas |
+| Todos / Oscuros / Claros | Filtra por la luminosidad del fondo |
+| Buscar esquema... | Busca por nombre con sugerencias |
+| Aplicar en: Windows Terminal / WezTerm | Dónde se aplica (se desactiva el que no esté instalado) |
+| Usar estos colores | Escribe el esquema en los terminales marcados |
+| Colores por defecto | Quita el esquema: cada terminal vuelve a sus colores de fábrica |
+| Ver en web | Abre el esquema en `wezterm.org/colorschemes` |
+
+El preview pinta el prompt del tema elegido en la pestaña Tema con la paleta del esquema, junto con una salida de ejemplo y los 16 colores, para ver cómo quedan juntos.
+
+**De dónde salen los esquemas:** del catálogo de WezTerm (~1000 esquemas, los mismos nombres que acepta `config.color_scheme`). Se descarga de `raw.githubusercontent.com/wezterm/wezterm/main/docs/colorschemes/data.json` y se guarda en `%LOCALAPPDATA%\TerminalSetup\colorschemes.json` (se renueva cada 30 días). Sin conexión se usa la caché o la copia incluida en la app (`TerminalSetup/Assets/colorschemes.json`).
+
+**Qué escribe:**
+
+| Terminal | Cambio |
+|----------|--------|
+| Windows Terminal | Agrega el esquema a `schemes` y pone `profiles.defaults.colorScheme` en `settings.json` (estable y Preview). Avisa si algún perfil tiene su propio `colorScheme`, porque ese no cambia |
+| WezTerm | Pone `config.color_scheme = '...'` en `~/.wezterm.lua` (o `$WEZTERM_CONFIG_FILE`, o `~/.config/wezterm/wezterm.lua`). Si ya hay una línea `color_scheme` la reemplaza; si no, la agrega antes del `return config`. Si no hay configuración, crea una con el esquema y la Nerd Font |
+
+Antes del primer cambio de cada ejecución se guarda una copia `*.backup-AAAAMMDD-HHMMSS` junto al archivo. Los dos terminales recargan su configuración solos: las ventanas abiertas cambian al momento.
 
 ---
 
@@ -135,26 +163,25 @@ $ompExe = "$env:LOCALAPPDATA\...\oh-my-posh.exe"
 if (-not (Test-Path $ompExe)) { $ompExe = (Get-Command oh-my-posh -ErrorAction SilentlyContinue).Source }
 if ($ompExe) { & $ompExe init pwsh --config "$env:LOCALAPPDATA\...\tema.omp.json" | Invoke-Expression }
 
-# --- Terminal-Icons ---
-if (Get-Module -ListAvailable -Name Terminal-Icons) {
-    Import-Module Terminal-Icons -ErrorAction SilentlyContinue
-}
-
-# --- PSReadLine ---
-if (Get-Module -ListAvailable -Name PSReadLine) {
-    Import-Module PSReadLine -ErrorAction SilentlyContinue
-    if ((Get-Module PSReadLine).Version -ge [version]'2.2.0') {
-        Set-PSReadLineOption -PredictionSource History
-        Set-PSReadLineOption -PredictionViewStyle ListView
+# --- PSReadLine (PowerShell ya lo carga; en 5.1 puede ser la 2.0 del sistema) ---
+$psrl = Get-Module PSReadLine
+if (-not $psrl) { $psrl = Import-Module PSReadLine -PassThru -ErrorAction SilentlyContinue }
+if ($psrl) {
+    if ($psrl.Version -ge [version]'2.2.0') {
+        Set-PSReadLineOption -PredictionSource History -PredictionViewStyle ListView -ErrorAction SilentlyContinue
     }
+    Set-PSReadLineOption -BellStyle None
     Set-PSReadLineKeyHandler -Key Tab       -Function MenuComplete
     Set-PSReadLineKeyHandler -Key UpArrow   -Function HistorySearchBackward
     Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward
-    Set-PSReadLineOption -BellStyle None
 }
+Remove-Variable psrl
 
-# --- z ---
-if (Get-Module -ListAvailable -Name z) { Import-Module z -ErrorAction SilentlyContinue }
+# --- Terminal-Icons y z: se cargan cuando el prompt ya está visible ---
+$null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -MaxTriggerCount 1 -Action {
+    Import-Module Terminal-Icons -Global -ErrorAction SilentlyContinue
+    Import-Module z -Global -ErrorAction SilentlyContinue
+}
 
 # --- Aliases ---
 Set-Alias -Name ll -Value Get-ChildItem
@@ -167,6 +194,8 @@ Clear-Host
 ```
 
 "Desactivar OMP" genera lo mismo sin el bloque de Oh My Posh; "Restaurar default" quita también Terminal-Icons.
+
+El perfil no usa `Get-Module -ListAvailable` (recorre todas las carpetas de módulos en cada arranque, ~0,5 s por llamada) y carga Terminal-Icons (~1,5 s) y z con el evento `PowerShell.OnIdle`, cuando el prompt ya está en pantalla. Así el perfil pasa de ~3 s a ~1 s. Si escribes `ls` en el primer segundo, puede salir sin iconos esa vez.
 
 | Comando | Equivalente |
 |---------|------------|
@@ -202,7 +231,10 @@ Personalizar Terminal Windows/
     ├── app.manifest              # asInvoker, PerMonitorV2
     ├── App.xaml(.cs)
     ├── MainWindow.xaml(.cs)      # interfaz, pasos de instalación y preview
+    ├── MainWindow.Colors.cs      # pestaña Colores
     ├── Setup.cs                  # detección, fuente, settings.json de WT, módulos, perfiles
+    ├── Colors.cs                 # catálogo de esquemas, aplicar en Windows Terminal y WezTerm
     ├── Ansi.cs                   # intérprete de colores ANSI para el preview
+    ├── Assets/colorschemes.json  # copia del catálogo de esquemas de WezTerm (sin conexión)
     └── Shell.cs                  # procesos, PowerShell, PATH
 ```

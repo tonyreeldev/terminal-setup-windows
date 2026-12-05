@@ -171,9 +171,12 @@ public sealed partial class MainWindow : Window
     private void Tabs_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
     {
         var theme = sender.SelectedItem == TabTheme;
+        var colors = sender.SelectedItem == TabColors;
         ThemePage.Visibility = theme ? Visibility.Visible : Visibility.Collapsed;
-        LogScroll.Visibility = theme ? Visibility.Collapsed : Visibility.Visible;
+        ColorsPage.Visibility = colors ? Visibility.Visible : Visibility.Collapsed;
+        LogScroll.Visibility = theme || colors ? Visibility.Collapsed : Visibility.Visible;
         if (theme && _done) _ = ShowThemeAsync();
+        if (colors && _done) _ = ShowColorsAsync();
     }
 
     // ================================================================ instalacion
@@ -381,6 +384,7 @@ public sealed partial class MainWindow : Window
         if (current != null && _themes.FindIndex(t => t.Equals(current, StringComparison.OrdinalIgnoreCase)) is var i and >= 0) _idx = i;
 
         ThemeControls.IsEnabled = true;
+        ColorControls.IsEnabled = true;
         Status("Instalación completa — selecciona un tema");
         Tabs.SelectedItem = TabTheme;
     }
@@ -420,32 +424,50 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        var cols = Math.Max(40, (int)((PreviewBorder.ActualWidth - 34) / (PreviewText.FontSize * 0.6)));
-        var key = $"{name}|{cols}";
-        if (!_previewCache.TryGetValue(key, out var output))
+        var cols = PreviewCols(PreviewBorder, PreviewText);
+        if (!_previewCache.ContainsKey($"{name}|{cols}"))
         {
             PreviewText.Text = "";
             PreviewText.TextHighlighters.Clear();
             PreviewRing.IsActive = true;
-            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            var r = await Shell.RunAsync(_ompExe,
-                ["print", "primary", "--config", Path.Combine(_themesDir!, name + ".omp.json"),
-                 "--shell", "pwsh", "--terminal-width", cols.ToString(), "--pwd", home], 15, home);
-            if (req != _previewReq) return; // el usuario ya paso a otro tema
-            PreviewRing.IsActive = false;
-            if (!r.Ok || string.IsNullOrWhiteSpace(r.Out))
-            {
-                var err = r.Err.Trim();
-                PreviewMessage($"Preview no disponible: {(err.Length > 0 ? err[..Math.Min(200, err.Length)] : "sin salida")}");
-                return;
-            }
-            output = r.Out;
-            _previewCache[key] = output;
         }
-        RenderPreview(Ansi.Parse(output));
+        var (output, err) = await OmpPrintAsync(name, cols);
+        if (req != _previewReq) return; // el usuario ya paso a otro tema
+        PreviewRing.IsActive = false;
+        if (output == null)
+        {
+            PreviewMessage($"Preview no disponible: {err}");
+            return;
+        }
+        RenderAnsi(PreviewText, Ansi.Parse(output), TermFg, TermBg);
     }
 
-    private void RenderPreview(List<List<AnsiSegment>> lines)
+    /// <summary>Columnas que caben en el preview (para que Oh My Posh ajuste la parte derecha).</summary>
+    private static int PreviewCols(FrameworkElement border, TextBlock text) =>
+        Math.Max(40, (int)((border.ActualWidth - 34) / (text.FontSize * 0.6)));
+
+    /// <summary>Salida ANSI de "oh-my-posh print primary" para un tema (con cache). Err si falla.</summary>
+    private async Task<(string? Out, string? Err)> OmpPrintAsync(string theme, int cols)
+    {
+        var key = $"{theme}|{cols}";
+        if (_previewCache.TryGetValue(key, out var cached)) return (cached, null);
+        if (_ompExe == null || _themesDir == null) return (null, "Oh My Posh no está instalado");
+
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var r = await Shell.RunAsync(_ompExe,
+            ["print", "primary", "--config", Path.Combine(_themesDir, theme + ".omp.json"),
+             "--shell", "pwsh", "--terminal-width", cols.ToString(), "--pwd", home], 15, home);
+        if (!r.Ok || string.IsNullOrWhiteSpace(r.Out))
+        {
+            var err = r.Err.Trim();
+            return (null, err.Length > 0 ? err[..Math.Min(200, err.Length)] : "sin salida");
+        }
+        _previewCache[key] = r.Out;
+        return (r.Out, null);
+    }
+
+    /// <summary>Pinta lineas ANSI en un TextBlock con TextHighlighters (colores de texto y fondo).</summary>
+    private static void RenderAnsi(TextBlock target, List<List<AnsiSegment>> lines, Color termFg, Color termBg)
     {
         // Un solo TextBlock: los colores de texto y fondo se pintan con TextHighlighters
         var sb = new StringBuilder();
@@ -456,21 +478,21 @@ public sealed partial class MainWindow : Window
             foreach (var s in lines[li])
             {
                 Color? fg = s.Fg, bg = s.Bg;
-                if (s.Reverse) (fg, bg) = (bg ?? TermBg, fg ?? TermFg);
+                if (s.Reverse) (fg, bg) = (bg ?? termBg, fg ?? termFg);
                 if (fg != null || bg != null)
-                    ranges.Add((sb.Length, s.Text.Length, fg ?? TermFg, bg ?? Colors.Transparent));
+                    ranges.Add((sb.Length, s.Text.Length, fg ?? termFg, bg ?? Colors.Transparent));
                 sb.Append(s.Text);
             }
         }
 
-        PreviewText.TextHighlighters.Clear();
-        PreviewText.Foreground = Brush(TermFg);
-        PreviewText.Text = sb.ToString();
+        target.TextHighlighters.Clear();
+        target.Foreground = Brush(termFg);
+        target.Text = sb.ToString();
         foreach (var group in ranges.GroupBy(r => (r.Fg, r.Bg)))
         {
             var h = new TextHighlighter { Foreground = Brush(group.Key.Fg), Background = Brush(group.Key.Bg) };
             foreach (var r in group) h.Ranges.Add(new TextRange { StartIndex = r.Start, Length = r.Len });
-            PreviewText.TextHighlighters.Add(h);
+            target.TextHighlighters.Add(h);
         }
     }
 

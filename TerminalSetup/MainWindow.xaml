@@ -50,6 +50,7 @@
                 <SelectorBar x:Name="Tabs" Margin="12,4,0,0" SelectionChanged="Tabs_SelectionChanged">
                     <SelectorBarItem x:Name="TabInstall" Text="Instalación" IsSelected="True" />
                     <SelectorBarItem x:Name="TabTheme" Text="Tema" />
+                    <SelectorBarItem x:Name="TabColors" Text="Colores" />
                 </SelectorBar>
 
                 <!-- Pestana Instalacion -->
@@ -121,6 +122,90 @@
                                 <Button Content="Restaurar default" Click="Restore_Click"
                                         ToolTipService.ToolTip="Perfil mínimo sin Oh My Posh ni iconos" />
                                 <HyperlinkButton Content="Ver en web" Click="Web_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ContentControl>
+                </ScrollViewer>
+
+                <!-- Pestana Colores (esquema de colores de Windows Terminal y WezTerm) -->
+                <ScrollViewer x:Name="ColorsPage" Grid.Row="1" Visibility="Collapsed">
+                    <ContentControl x:Name="ColorControls" IsEnabled="False"
+                                    HorizontalContentAlignment="Stretch">
+                        <StackPanel Padding="20,12,20,20" Spacing="14">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                    <TextBlock x:Name="ColorCounterText" Text="Esperando instalación..."
+                                               Style="{StaticResource BodyStrongTextBlockStyle}"
+                                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    <TextBlock x:Name="ColorNameText" Style="{StaticResource BodyStrongTextBlockStyle}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <ComboBox x:Name="ColorFilter" Grid.Column="1" SelectedIndex="0" MinWidth="110"
+                                          SelectionChanged="ColorFilter_SelectionChanged">
+                                    <x:String>Todos</x:String>
+                                    <x:String>Oscuros</x:String>
+                                    <x:String>Claros</x:String>
+                                </ComboBox>
+                                <AutoSuggestBox x:Name="ColorSearchBox" Grid.Column="2" Width="220"
+                                                PlaceholderText="Buscar esquema..." QueryIcon="Find"
+                                                TextChanged="ColorSearchBox_TextChanged"
+                                                QuerySubmitted="ColorSearchBox_QuerySubmitted" />
+                            </Grid>
+
+                            <Border x:Name="ColorPreviewBorder" Background="#0C0C0C" CornerRadius="8"
+                                    Padding="16" MinHeight="88"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                                    SizeChanged="ColorPreviewBorder_SizeChanged">
+                                <Grid>
+                                    <TextBlock x:Name="ColorPreviewText" FontSize="14" TextWrapping="NoWrap"
+                                               LineHeight="22" LineStackingStrategy="BlockLineHeight"
+                                               VerticalAlignment="Center" Foreground="#CCCCCC"
+                                               FontFamily="JetBrainsMono Nerd Font, JetBrainsMono NF, CaskaydiaCove Nerd Font, Cascadia Mono, Consolas"
+                                               Text="Selecciona un esquema para ver el preview" />
+                                    <ProgressRing x:Name="ColorPreviewRing" IsActive="False" Width="24" Height="24"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <TextBlock x:Name="ColorSourceText" Style="{StaticResource CaptionTextBlockStyle}" Margin="0,-8,0,0"
+                                       TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="Esquemas del catálogo de WezTerm · el prompt es el tema elegido en la pestaña Tema" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Click="ColorPrev_Click" ToolTipService.ToolTip="Esquema anterior">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE76B;" FontSize="12" />
+                                        <TextBlock Text="Anterior" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Click="ColorNext_Click" ToolTipService.ToolTip="Esquema siguiente">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="Siguiente" />
+                                        <FontIcon Glyph="&#xE76C;" FontSize="12" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Content="−10" Click="ColorBack10_Click" />
+                                <Button Content="+10" Click="ColorFwd10_Click" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <TextBlock Text="Aplicar en:" VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <CheckBox x:Name="WtCheck" Content="Windows Terminal" />
+                                <CheckBox x:Name="WezCheck" Content="WezTerm" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Style="{StaticResource AccentButtonStyle}" Content="Usar estos colores"
+                                        Click="ColorApply_Click" />
+                                <Button Content="Colores por defecto" Click="ColorReset_Click"
+                                        ToolTipService.ToolTip="Quita el esquema: cada terminal vuelve a sus colores de fábrica" />
+                                <HyperlinkButton Content="Ver en web" Click="ColorWeb_Click" />
                             </StackPanel>
                         </StackPanel>
                     </ContentControl>

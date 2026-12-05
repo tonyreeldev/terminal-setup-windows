@@ -9,7 +9,8 @@ public record AnsiSegment(string Text, Color? Fg, Color? Bg, bool Bold, bool Rev
 /// <summary>Convierte la salida ANSI de "oh-my-posh print primary" en lineas de tramos.</summary>
 public static partial class Ansi
 {
-    private static readonly Color[] Ansi16 =
+    /// <summary>Paleta Campbell de Windows Terminal (la usada si no se indica otra).</summary>
+    public static readonly Color[] Ansi16 =
     [
         Hex(0x0c0c0c), Hex(0xc50f1f), Hex(0x13a10e), Hex(0xc19c00),
         Hex(0x0037da), Hex(0x881798), Hex(0x3a96dd), Hex(0xcccccc),
@@ -20,9 +21,9 @@ public static partial class Ansi
     public static Color Hex(int rgb) =>
         Color.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
 
-    private static Color Ansi256(int n)
+    private static Color Ansi256(int n, Color[] pal)
     {
-        if (n < 16) return Ansi16[Math.Max(0, n)];
+        if (n < 16) return pal[Math.Max(0, n)];
         if (n < 232)
         {
             n -= 16;
@@ -38,8 +39,10 @@ public static partial class Ansi
     [GeneratedRegex(@"\x1b\[[0-9;?]*[A-Za-ln-z]")] private static partial Regex NonSgrCsi();
     [GeneratedRegex(@"\x1b\[([0-9;]*)m")] private static partial Regex Sgr();
 
-    public static List<List<AnsiSegment>> Parse(string text)
+    /// <param name="palette">Los 16 colores ANSI del esquema; null = Campbell.</param>
+    public static List<List<AnsiSegment>> Parse(string text, Color[]? palette = null)
     {
+        var pal = palette is { Length: 16 } ? palette : Ansi16;
         // titulo de ventana, guardar/restaurar cursor y otras secuencias que no son color
         text = Osc().Replace(text, "");
         text = Esc().Replace(text, "");
@@ -81,10 +84,10 @@ public static partial class Ansi
                     case 27: rev = false; break;
                     case 39: fg = null; break;
                     case 49: bg = null; break;
-                    case >= 30 and <= 37: fg = Ansi16[c - 30]; break;
-                    case >= 90 and <= 97: fg = Ansi16[c - 90 + 8]; break;
-                    case >= 40 and <= 47: bg = Ansi16[c - 40]; break;
-                    case >= 100 and <= 107: bg = Ansi16[c - 100 + 8]; break;
+                    case >= 30 and <= 37: fg = pal[c - 30]; break;
+                    case >= 90 and <= 97: fg = pal[c - 90 + 8]; break;
+                    case >= 40 and <= 47: bg = pal[c - 40]; break;
+                    case >= 100 and <= 107: bg = pal[c - 100 + 8]; break;
                     case 38 or 48 when i + 1 < codes.Length:
                         Color? col = null;
                         if (codes[i + 1] == 2 && i + 4 < codes.Length)
@@ -94,7 +97,7 @@ public static partial class Ansi
                         }
                         else if (codes[i + 1] == 5 && i + 2 < codes.Length)
                         {
-                            col = Ansi256(codes[i + 2]);
+                            col = Ansi256(codes[i + 2], pal);
                             i += 2;
                         }
                         if (c == 38) fg = col; else bg = col;
