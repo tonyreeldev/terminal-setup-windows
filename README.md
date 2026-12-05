@@ -4,7 +4,7 @@ Instalador gráfico (WinUI 3 / Windows App SDK) que configura el terminal de Win
 
 ### [⬇ Descargar la última versión](https://github.com/tonyreeldev/terminal-setup-windows/releases/latest)
 
-Descarga `TerminalSetup-win-x64.zip`, descomprímelo y ejecuta `TerminalSetup\TerminalSetup.exe`. No hace falta instalar nada más. Como el ejecutable no está firmado, Windows SmartScreen puede avisar la primera vez: **Más información → Ejecutar de todas formas**.
+Descarga `TerminalSetup-win-x64.zip` (PCs Intel/AMD) o `TerminalSetup-win-arm64.zip` (PCs ARM, como Snapdragon), descomprímelo y ejecuta `TerminalSetup\TerminalSetup.exe`. No hace falta instalar nada más. Como el ejecutable no está firmado, Windows SmartScreen puede avisar la primera vez: **Más información → Ejecutar de todas formas**.
 
 La versión anterior en Python (`instalar_terminal.pyw`) se mantiene en la carpeta raíz, pero la versión actual es la de `TerminalSetup/`.
 
@@ -18,7 +18,7 @@ La versión anterior en Python (`instalar_terminal.pyw`) se mantiene en la carpe
 
 | Para | Requisito |
 |------|-----------|
-| Ejecutar | Windows 10 1809 o superior / Windows 11, x64 |
+| Ejecutar | Windows 10 1809 o superior / Windows 11, x64 o ARM64 |
 | Ejecutar | winget (App Installer) — Microsoft Store → "App Installer" |
 | Compilar | .NET 9 SDK (`winget install Microsoft.DotNet.SDK.9`) |
 
