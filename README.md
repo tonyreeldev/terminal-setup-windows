@@ -2,6 +2,10 @@
 
 Instalador gráfico (WinUI 3 / Windows App SDK) que configura el terminal de Windows con Oh My Posh, JetBrainsMono Nerd Font, PSReadLine, Terminal-Icons y z.
 
+### [⬇ Descargar la última versión](https://github.com/tonyreeldev/terminal-setup-windows/releases/latest)
+
+Descarga `TerminalSetup-win-x64.zip`, descomprímelo y ejecuta `TerminalSetup\TerminalSetup.exe`. No hace falta instalar nada más. Como el ejecutable no está firmado, Windows SmartScreen puede avisar la primera vez: **Más información → Ejecutar de todas formas**.
+
 La versión anterior en Python (`instalar_terminal.pyw`) se mantiene en la carpeta raíz, pero la versión actual es la de `TerminalSetup/`.
 
 | Selección de tema | Instalación |
@@ -18,7 +22,7 @@ La versión anterior en Python (`instalar_terminal.pyw`) se mantiene en la carpe
 | Ejecutar | winget (App Installer) — Microsoft Store → "App Installer" |
 | Compilar | .NET 9 SDK (`winget install Microsoft.DotNet.SDK.9`) |
 
-No hace falta instalar Python, .NET ni el Windows App SDK para **ejecutar**: la versión publicada es autocontenida.
+No hace falta instalar Python, .NET ni el Windows App SDK para **ejecutar**: la [versión publicada](https://github.com/tonyreeldev/terminal-setup-windows/releases/latest) es autocontenida.
 
 ---
 
