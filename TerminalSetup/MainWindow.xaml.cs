@@ -76,12 +76,15 @@ public sealed partial class MainWindow : Window
         foreach (var name in StepNames)
         {
             var row = new Grid { ColumnSpacing = 10 };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(22) });
+            row.MinHeight = 30; // igual con anillo o con icono: las filas no saltan
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var icon = new TextBlock { Text = "○", HorizontalAlignment = HorizontalAlignment.Center, Foreground = Brush(SubText) };
-            var ring = new ProgressRing { Width = 20, Height = 20, MinWidth = 20, MinHeight = 20, IsActive = false,
-                                         Visibility = Visibility.Collapsed, Foreground = Brush(Accent) };
-            var label = new TextBlock { Text = name, Foreground = Brush(SubText) };
+            var icon = new TextBlock { Text = "○", FontSize = 16, Foreground = Brush(SubText),
+                                       HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var ring = new ProgressRing { Width = 26, Height = 26, MinWidth = 26, MinHeight = 26, IsActive = false,
+                                          HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                                          Visibility = Visibility.Collapsed, Foreground = Brush(Accent) };
+            var label = new TextBlock { Text = name, Foreground = Brush(SubText), VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(label, 1);
             row.Children.Add(icon);
             row.Children.Add(ring);
