@@ -23,6 +23,9 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- Sin esto WinUI busca "<nombre del exe>.pri" y la app se cierra al arrancar si se
+         renombra el .exe (p. ej. TerminalSetup-win-x64.exe o "TerminalSetup (1).exe") -->
+    <ProjectPriFileName>resources.pri</ProjectPriFileName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
