@@ -4,7 +4,7 @@ Instalador gráfico (WinUI 3 / Windows App SDK) que configura el terminal de Win
 
 ### [⬇ Descargar la última versión](https://github.com/tonyreeldev/terminal-setup-windows/releases/latest)
 
-Descarga `TerminalSetup-win-x64.zip` (PCs Intel/AMD) o `TerminalSetup-win-arm64.zip` (PCs ARM, como Snapdragon), descomprímelo y ejecuta `TerminalSetup\TerminalSetup.exe`. No hace falta instalar nada más. Como el ejecutable no está firmado, Windows SmartScreen puede avisar la primera vez: **Más información → Ejecutar de todas formas**.
+Descarga `TerminalSetup-win-x64.exe` (PCs Intel/AMD) o `TerminalSetup-win-arm64.exe` (PCs ARM, como Snapdragon) y ejecútalo: es un solo archivo (~90 MB), no hace falta descomprimir ni instalar nada más. La primera vez tarda unos segundos más en abrir porque extrae sus bibliotecas en `%TEMP%\.net\TerminalSetup`. Como el ejecutable no está firmado, Windows SmartScreen puede avisar la primera vez: **Más información → Ejecutar de todas formas**.
 
 La versión anterior en Python (`instalar_terminal.pyw`) se mantiene en la carpeta raíz, pero la versión actual es la de `TerminalSetup/`.
 
@@ -31,12 +31,12 @@ No hace falta instalar Python, .NET ni el Windows App SDK para **ejecutar**: la 
 ```powershell
 cd TerminalSetup
 dotnet build   -c Debug   -p:Platform=x64                       # desarrollo
-dotnet publish -c Release -r win-x64 -p:Platform=x64 -o publish  # carpeta distribuible (~230 MB)
+dotnet publish -c Release -r win-x64 -p:Platform=x64 -o publish  # un solo TerminalSetup.exe (~90 MB)
 ```
 
 Para ARM64: `-r win-arm64 -p:Platform=ARM64`.
 
-La carpeta `publish/` se copia tal cual a otro equipo y se ejecuta `TerminalSetup.exe`.
+`publish/TerminalSetup.exe` es un solo archivo comprimido y autocontenido (`PublishSingleFile` en el `.csproj`): se copia a otro equipo y se ejecuta. El `.pdb` que aparece al lado solo sirve para depurar.
 
 ---
 

@@ -17,9 +17,17 @@
     <!-- Necesario para que publish genere TerminalSetup.pri (recursos XAML); sin el, la app se cierra al arrancar -->
     <EnableMsixTooling>true</EnableMsixTooling>
     <SelfContained>true</SelfContained>
+    <!-- publish genera un solo TerminalSetup.exe comprimido (~90 MB); al abrirse extrae
+         las bibliotecas nativas y los recursos XAML en %TEMP%\.net\TerminalSetup -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
+    <!-- La salida de publish (dentro del proyecto) no forma parte de la compilacion -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);publish\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
