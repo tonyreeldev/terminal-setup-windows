@@ -2,9 +2,14 @@
 
 Instalador gráfico (WinUI 3 / Windows App SDK) que configura el terminal de Windows con Oh My Posh, JetBrainsMono Nerd Font, PSReadLine, Terminal-Icons y z.
 
-### [⬇ Descargar la última versión](https://github.com/tonyreeldev/terminal-setup-windows/releases/latest)
+### Descarga directa
 
-Descarga `TerminalSetup-win-x64.exe` (PCs Intel/AMD) o `TerminalSetup-win-arm64.exe` (PCs ARM, como Snapdragon) y ejecútalo: es un solo archivo (~90 MB), no hace falta descomprimir ni instalar nada más. La primera vez tarda unos segundos más en abrir porque extrae sus bibliotecas en `%TEMP%\.net\TerminalSetup`. Como el ejecutable no está firmado, Windows SmartScreen puede avisar la primera vez: **Más información → Ejecutar de todas formas**.
+- [⬇ **TerminalSetup-win-x64.exe**](https://github.com/tonyreeldev/terminal-setup-windows/releases/latest/download/TerminalSetup-win-x64.exe): la mayoría de PCs (Intel / AMD)
+- [⬇ **TerminalSetup-win-arm64.exe**](https://github.com/tonyreeldev/terminal-setup-windows/releases/latest/download/TerminalSetup-win-arm64.exe): PCs ARM (Snapdragon / Copilot+ PC)
+
+Los enlaces descargan siempre la última versión ([notas de las versiones](https://github.com/tonyreeldev/terminal-setup-windows/releases)). Si no sabes cuál es tu equipo, míralo en *Configuración → Sistema → Información → Tipo de sistema*.
+
+Descárgalo y ejecútalo: es un solo archivo (~90 MB), no hace falta descomprimir ni instalar nada más. La primera vez tarda unos segundos más en abrir porque extrae sus bibliotecas en `%TEMP%\.net\TerminalSetup`. Como el ejecutable no está firmado, Windows SmartScreen puede avisar la primera vez: **Más información → Ejecutar de todas formas**.
 
 La versión anterior en Python (`instalar_terminal.pyw`) se mantiene en la carpeta raíz, pero la versión actual es la de `TerminalSetup/`.
 
