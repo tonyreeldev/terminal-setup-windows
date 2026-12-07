@@ -6,6 +6,7 @@ Instalador gráfico (WinUI 3 / Windows App SDK) que configura el terminal de Win
 
 - [⬇ **TerminalSetup-win-x64.exe**](https://github.com/tonyreeldev/terminal-setup-windows/releases/latest/download/TerminalSetup-win-x64.exe): la mayoría de PCs (Intel / AMD)
 - [⬇ **TerminalSetup-win-arm64.exe**](https://github.com/tonyreeldev/terminal-setup-windows/releases/latest/download/TerminalSetup-win-arm64.exe): PCs ARM (Snapdragon / Copilot+ PC)
+- [⬇ **OhMyPoshSetup-mac-universal.zip**](https://github.com/tonyreeldev/terminal-setup-windows/releases/latest/download/OhMyPoshSetup-mac-universal.zip): versión para **macOS** 13 o posterior (Intel y Apple Silicon). Descomprime, mueve la app a *Aplicaciones* y la primera vez permítela en *Configuración del Sistema → Privacidad y seguridad → Abrir igualmente*
 
 Los enlaces descargan siempre la última versión ([notas de las versiones](https://github.com/tonyreeldev/terminal-setup-windows/releases)). Si no sabes cuál es tu equipo, míralo en *Configuración → Sistema → Información → Tipo de sistema*.
 
@@ -16,6 +17,18 @@ La versión anterior en Python (`instalar_terminal.pyw`) se mantiene en la carpe
 | Selección de tema | Instalación |
 |---|---|
 | ![Pestaña Tema con preview del prompt](docs/tema.png) | ![Pestaña Instalación con el log](docs/instalacion.png) |
+
+### Versión para macOS
+
+App nativa (SwiftUI) que hace lo mismo en la Mac con zsh, bash o fish: instala Oh My Posh, una Nerd Font y eza con Homebrew, muestra la galería de temas y aplica el tema. También cambia los colores del terminal (WezTerm, Ghostty, Kitty, Terminal y Tabby), pone un fondo con imagen, transparencia y desenfoque (WezTerm, Ghostty y Kitty) y puede instalar el terminal que quieras.
+
+| Requisitos y terminales | Elegir tema |
+|---|---|
+| ![Paso Requisitos con la lista de terminales para instalar](docs/mac-requisitos.png) | ![Paso Elegir tema con la galería y la vista previa](docs/mac-tema.png) |
+
+| Colores | Fondo |
+|---|---|
+| ![Paso Colores con el catálogo de esquemas y la vista previa](docs/mac-colores.png) | ![Paso Fondo con imagen, opacidad y desenfoque](docs/mac-fondo.png) |
 
 ---
 
