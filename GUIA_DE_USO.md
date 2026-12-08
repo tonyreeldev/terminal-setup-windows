@@ -61,6 +61,25 @@ A diferencia del tema, **no hace falta abrir una terminal nueva**: Windows Termi
 *   **Ver en web**: abre el esquema en la galería de WezTerm.
 *   Antes del primer cambio se guarda una copia de la configuración del terminal (`settings.json.backup-...` o `.wezterm.lua.backup-...`), junto al archivo original.
 
+### Poner un Fondo (pestaña Fondo)
+Puedes poner una imagen detrás del texto y hacer la ventana transparente:
+
+1.  Ejecuta el instalador y ve a la pestaña **Fondo**.
+2.  Pulsa **Elegir imagen...** y elige una foto o un fondo de pantalla (PNG, JPEG, GIF o BMP).
+3.  Baja el **Brillo de la imagen** hasta que el texto se lea bien (entre 20 % y 40 % suele ir bien).
+4.  Si quieres ver el escritorio detrás, baja la **Opacidad de la ventana**, y marca **Desenfoque acrílico** para difuminarlo.
+5.  En **Aplicar en:** marca **Windows Terminal**, **WezTerm** o los dos (al lado aparece la versión que tienes).
+6.  Haz clic en **Aplicar fondo**.
+
+*   **Quitar fondo**: vuelve a la ventana sin imagen ni transparencia.
+*   La imagen se copia a una carpeta propia de la app, así que puedes borrar la original sin perder el fondo.
+*   Si tu versión de Windows o del terminal no admite algo (por ejemplo, transparencia sin acrílico en Windows 10), la app te avisa en amarillo antes de aplicar.
+
+### Otros terminales
+Si tienes otros terminales instalados (Alacritty, Tabby, la consola clásica de Windows...), las pestañas **Colores** y **Fondo** los muestran en una lista desplegable con lo que admite cada uno y dónde cambiarlo a mano. La app solo configura Windows Terminal y WezTerm.
+
+Si Windows Terminal o WezTerm no están instalados, junto a su casilla aparece el botón **Instalar** (usa winget). La pestaña **Terminales** lista los terminales que se pueden instalar (Windows Terminal, WezTerm, Alacritty, Tabby, Warp, Hyper, ConEmu y Rio), dice cuáles ya tienes y su versión, y cada uno tiene su propio botón **Instalar**. Es opcional: solo se instala el que pulses, y los botones se activan cuando termina la instalación inicial.
+
 ---
 
 ## ⌨️ Atajos de Teclado Esenciales
@@ -87,6 +106,12 @@ Los perfiles de PowerShell solo se cargan al iniciar. **Cierra la terminal y áb
 ### "Apliqué un esquema de colores pero una pestaña sigue igual"
 *   **Windows Terminal**: ese perfil tiene su propio esquema de colores, que manda sobre el general. El instalador te avisa cuando pasa. Para quitarlo: **Configuración** (`Ctrl + ,`) → el perfil → **Apariencia** → **Combinación de colores** y elige el mismo esquema, o deja la del valor predeterminado.
 *   **WezTerm**: si tu `.wezterm.lua` tiene un bloque `config.colors = { ... }`, esos colores se aplican encima del esquema. El instalador también te avisa en este caso.
+
+### "Apliqué colores o fondo en WezTerm y no cambió nada"
+Si WezTerm ya estaba abierto cuando la app creó su configuración (`.wezterm.lua`) por primera vez, no la vigila todavía. Pulsa **Ctrl + Shift + R** en WezTerm para recargarla, o ciérralo y ábrelo. A partir de ahí los cambios se ven al momento.
+
+### "Puse un fondo pero en una pestaña no aparece"
+Ese perfil de Windows Terminal tiene su propia imagen u opacidad, que manda sobre la general. El instalador te avisa cuando pasa. Para quitarla: **Configuración** (`Ctrl + ,`) → el perfil → **Apariencia** → **Imagen de fondo** / **Transparencia**.
 
 ### "Los iconos de `ls` no aparecen nada más abrir la terminal"
 Para que la terminal abra más rápido, los iconos (Terminal-Icons) y `z` se cargan justo después de que aparece el prompt. Si escribes `ls` en el primer segundo, puede salir sin iconos esa vez; a partir de ahí salen siempre.

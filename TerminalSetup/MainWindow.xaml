@@ -51,11 +51,25 @@
                     <SelectorBarItem x:Name="TabInstall" Text="Instalación" IsSelected="True" />
                     <SelectorBarItem x:Name="TabTheme" Text="Tema" />
                     <SelectorBarItem x:Name="TabColors" Text="Colores" />
+                    <SelectorBarItem x:Name="TabBackground" Text="Fondo" />
+                    <SelectorBarItem x:Name="TabTerminals" Text="Terminales" />
                 </SelectorBar>
 
                 <!-- Pestana Instalacion -->
                 <ScrollViewer x:Name="LogScroll" Grid.Row="1" Padding="20,8,20,16">
                     <StackPanel x:Name="LogPanel" Spacing="2" />
+                </ScrollViewer>
+
+                <!-- Pestana Terminales -->
+                <ScrollViewer x:Name="TerminalsPage" Grid.Row="1" Visibility="Collapsed">
+                    <StackPanel Padding="20,12,20,20" Spacing="12">
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Terminales (opcional)" />
+                        <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="Instala solo el que quieras: cada botón instala ese terminal con winget. La app configura colores y fondo en Windows Terminal y WezTerm; los demás se configuran a mano." />
+                        <TextBlock x:Name="TermInstallStatus" Text="Detectando terminales..."
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <StackPanel x:Name="TermInstallPanel" Spacing="8" />
+                    </StackPanel>
                 </ScrollViewer>
 
                 <!-- Pestana Tema -->
@@ -197,8 +211,21 @@
                                 <TextBlock Text="Aplicar en:" VerticalAlignment="Center"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <CheckBox x:Name="WtCheck" Content="Windows Terminal" />
+                                <Button x:Name="WtInstallButton" Content="Instalar" Tag="wt" Visibility="Collapsed"
+                                        Click="InstallTerminal_Click" VerticalAlignment="Center" />
                                 <CheckBox x:Name="WezCheck" Content="WezTerm" />
+                                <Button x:Name="WezInstallButton" Content="Instalar" Tag="wezterm" Visibility="Collapsed"
+                                        Click="InstallTerminal_Click" VerticalAlignment="Center" />
                             </StackPanel>
+
+                            <Expander x:Name="ColorOthersExpander" Visibility="Collapsed"
+                                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                                <Expander.Header>
+                                    <TextBlock x:Name="ColorOthersHeader" TextWrapping="Wrap"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Expander.Header>
+                                <StackPanel x:Name="ColorOthersPanel" Spacing="4" />
+                            </Expander>
 
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button Style="{StaticResource AccentButtonStyle}" Content="Usar estos colores"
@@ -206,6 +233,96 @@
                                 <Button Content="Colores por defecto" Click="ColorReset_Click"
                                         ToolTipService.ToolTip="Quita el esquema: cada terminal vuelve a sus colores de fábrica" />
                                 <HyperlinkButton Content="Ver en web" Click="ColorWeb_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ContentControl>
+                </ScrollViewer>
+                <!-- Pestana Fondo (imagen, opacidad y acrilico de Windows Terminal y WezTerm) -->
+                <ScrollViewer x:Name="BackgroundPage" Grid.Row="1" Visibility="Collapsed">
+                    <ContentControl x:Name="BackgroundControls" IsEnabled="False"
+                                    HorizontalContentAlignment="Stretch">
+                        <StackPanel Padding="20,12,20,20" Spacing="14">
+                            <!-- Preview: "escritorio" con la ventana del terminal encima -->
+                            <Border CornerRadius="8" Padding="22" MinHeight="210"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#3A6186" Offset="0" />
+                                        <GradientStop Color="#89253E" Offset="0.5" />
+                                        <GradientStop Color="#E2A140" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid CornerRadius="6">
+                                    <Grid x:Name="BgWindowLayer">
+                                        <Rectangle x:Name="BgColorRect" Fill="#0C0C0C" />
+                                        <Image x:Name="BgImage" Stretch="UniformToFill" />
+                                    </Grid>
+                                    <TextBlock x:Name="BgPreviewText" Margin="14,12" FontSize="13" TextWrapping="NoWrap"
+                                               LineHeight="20" LineStackingStrategy="BlockLineHeight"
+                                               Foreground="#CCCCCC"
+                                               FontFamily="JetBrainsMono Nerd Font, JetBrainsMono NF, CaskaydiaCove Nerd Font, Cascadia Mono, Consolas" />
+                                </Grid>
+                            </Border>
+                            <TextBlock x:Name="BgPreviewCaption" Style="{StaticResource CaptionTextBlockStyle}" Margin="0,-8,0,0"
+                                       TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="Colores del esquema elegido en la pestaña Colores · el acrílico no se ve en el preview" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Click="BgChoose_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xEB9F;" FontSize="14" />
+                                        <TextBlock Text="Elegir imagen..." />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BgNoImageButton" Content="Sin imagen" Click="BgNoImage_Click" />
+                                <TextBlock x:Name="BgImageName" Text="Sin imagen" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="420"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+
+                            <Grid ColumnSpacing="24">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Slider x:Name="BgBrightness" Header="Brillo de la imagen (%)" Minimum="5" Maximum="100"
+                                        StepFrequency="5" Value="25" ValueChanged="BgOption_Changed"
+                                        ToolTipService.ToolTip="Baja el brillo para que el texto se lea bien sobre la imagen" />
+                                <Slider x:Name="BgOpacity" Grid.Column="1" Header="Opacidad de la ventana (%)" Minimum="50"
+                                        Maximum="100" StepFrequency="5" Value="100" ValueChanged="BgOption_Changed"
+                                        ToolTipService.ToolTip="Por debajo de 100 % se ve el escritorio detrás de la ventana" />
+                            </Grid>
+                            <CheckBox x:Name="BgAcrylic" Content="Desenfoque acrílico detrás de la ventana"
+                                      Click="BgAcrylic_Click"
+                                      ToolTipService.ToolTip="Efecto acrílico de Windows: desenfoca lo que se ve detrás. Solo se nota con opacidad menor que 100 %" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <TextBlock Text="Aplicar en:" VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <CheckBox x:Name="BgWtCheck" Content="Windows Terminal" Click="BgAcrylic_Click" />
+                                <Button x:Name="BgWtInstallButton" Content="Instalar" Tag="wt" Visibility="Collapsed"
+                                        Click="InstallTerminal_Click" VerticalAlignment="Center" />
+                                <CheckBox x:Name="BgWezCheck" Content="WezTerm" Click="BgAcrylic_Click" />
+                                <Button x:Name="BgWezInstallButton" Content="Instalar" Tag="wezterm" Visibility="Collapsed"
+                                        Click="InstallTerminal_Click" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock x:Name="BgWarningsText" TextWrapping="Wrap" Visibility="Collapsed"
+                                       Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+
+                            <Expander x:Name="BgOthersExpander" Visibility="Collapsed"
+                                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                                <Expander.Header>
+                                    <TextBlock x:Name="BgOthersHeader" TextWrapping="Wrap"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Expander.Header>
+                                <StackPanel x:Name="BgOthersPanel" Spacing="4" />
+                            </Expander>
+
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Style="{StaticResource AccentButtonStyle}" Content="Aplicar fondo"
+                                        Click="BgApply_Click" />
+                                <Button Content="Quitar fondo" Click="BgRemove_Click"
+                                        ToolTipService.ToolTip="Quita la imagen, la opacidad y el acrílico en los terminales marcados" />
                             </StackPanel>
                         </StackPanel>
                     </ContentControl>

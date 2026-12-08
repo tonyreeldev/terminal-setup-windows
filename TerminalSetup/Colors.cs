@@ -279,6 +279,7 @@ public static partial class ColorSchemes
                     "",
                 ]), new UTF8Encoding(false));
                 msgs.Add($"WezTerm: configuración creada con el esquema \"{scheme.Name}\" ({path})");
+                msgs.Add(WezLua.ReloadHint);
                 return msgs;
             }
 

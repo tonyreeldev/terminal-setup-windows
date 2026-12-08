@@ -1,0 +1,13 @@
+# Finales de línea: LF en el repositorio y en disco, en Windows y en Mac.
+# Evita que un archivo aparezca modificado solo porque se guardó con CRLF
+# (p. ej. al editarlo en Windows y sincronizarlo por OneDrive).
+* text=auto eol=lf
+
+# Binarios: sin conversión
+*.png  binary
+*.jpg  binary
+*.ico  binary
+*.exe  binary
+*.dll  binary
+*.pdb  binary
+*.pri  binary

@@ -31,6 +31,7 @@ public sealed partial class MainWindow
             _schemes = list;
             _schemesLoaded = true;
 
+            await LoadTerminalsAsync();   // versiones en las casillas y otros terminales instalados
             var hasWt = Setup.TerminalSettingsFiles().Count > 0;
             var hasWez = ColorSchemes.WezTermInstalled();
             WtCheck.IsEnabled = hasWt;

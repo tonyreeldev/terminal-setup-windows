@@ -172,11 +172,17 @@ public sealed partial class MainWindow : Window
     {
         var theme = sender.SelectedItem == TabTheme;
         var colors = sender.SelectedItem == TabColors;
+        var background = sender.SelectedItem == TabBackground;
         ThemePage.Visibility = theme ? Visibility.Visible : Visibility.Collapsed;
         ColorsPage.Visibility = colors ? Visibility.Visible : Visibility.Collapsed;
-        LogScroll.Visibility = theme || colors ? Visibility.Collapsed : Visibility.Visible;
+        var terminals = sender.SelectedItem == TabTerminals;
+        BackgroundPage.Visibility = background ? Visibility.Visible : Visibility.Collapsed;
+        TerminalsPage.Visibility = terminals ? Visibility.Visible : Visibility.Collapsed;
+        LogScroll.Visibility = theme || colors || background || terminals ? Visibility.Collapsed : Visibility.Visible;
+        if (terminals) _ = LoadTerminalsAsync();   // la deteccion no depende de la instalacion
         if (theme && _done) _ = ShowThemeAsync();
         if (colors && _done) _ = ShowColorsAsync();
+        if (background && _done) _ = ShowBackgroundAsync();
     }
 
     // ================================================================ instalacion
@@ -191,6 +197,8 @@ public sealed partial class MainWindow : Window
         await StepFontAsync();
         await StepModulesAsync();
         await StepThemesAsync();
+        await LoadTerminalsAsync();
+        RefreshTerminalInstallUi();   // habilita los botones de la pestaña Terminales (winget ya está libre)
     }
 
     private async Task<bool> StepWingetAsync()
@@ -385,16 +393,27 @@ public sealed partial class MainWindow : Window
 
         ThemeControls.IsEnabled = true;
         ColorControls.IsEnabled = true;
+        BackgroundControls.IsEnabled = true;
         Status("Instalación completa — selecciona un tema");
-        Tabs.SelectedItem = TabTheme;
+        // --tab colores|fondo abre esa pestaña; si no, la de Tema
+        Tabs.SelectedItem = Arg("--tab")?.ToLowerInvariant() switch
+        {
+            "colores" => TabColors,
+            "fondo" => TabBackground,
+            "terminales" => TabTerminals,
+            "instalacion" or "instalación" => TabInstall,
+            _ => TabTheme,
+        };
     }
 
-    private static string? ThemeArg()
+    private static string? Arg(string name)
     {
         var args = Environment.GetCommandLineArgs();
-        var i = Array.FindIndex(args, a => a.Equals("--theme", StringComparison.OrdinalIgnoreCase));
+        var i = Array.FindIndex(args, a => a.Equals(name, StringComparison.OrdinalIgnoreCase));
         return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }
+
+    private static string? ThemeArg() => Arg("--theme");
 
     private static string? CurrentProfileTheme()
     {

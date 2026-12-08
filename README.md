@@ -18,6 +18,14 @@ La versión anterior en Python (`instalar_terminal.pyw`) se mantiene en la carpe
 |---|---|
 | ![Pestaña Tema con preview del prompt](docs/tema.png) | ![Pestaña Instalación con el log](docs/instalacion.png) |
 
+| Colores | Fondo |
+|---|---|
+| ![Pestaña Colores con el catálogo de esquemas y el preview](docs/colores.png) | ![Pestaña Fondo con imagen, brillo, opacidad y acrílico](docs/fondo.png) |
+
+| Terminales |
+|---|
+| ![Pestaña Terminales con los terminales que se pueden instalar con winget](docs/terminales.png) |
+
 ### Versión para macOS
 
 App nativa (SwiftUI) que hace lo mismo en la Mac con zsh, bash o fish: instala Oh My Posh, una Nerd Font y eza con Homebrew, muestra la galería de temas y aplica el tema. También cambia los colores del terminal (WezTerm, Ghostty, Kitty, Terminal y Tabby), pone un fondo con imagen, transparencia y desenfoque (WezTerm, Ghostty y Kitty) y puede instalar el terminal que quieras.
@@ -64,8 +72,10 @@ Para ARM64: `-r win-arm64 -p:Platform=ARM64`.
 2. Los 7 pasos se ejecutan automáticamente; el progreso se ve en el panel izquierdo y el detalle en la pestaña **Instalación**.
 3. Al terminar se abre la pestaña **Tema** para elegir el prompt.
 4. En la pestaña **Colores** se elige, aparte, el esquema de colores de Windows Terminal y WezTerm.
+5. En la pestaña **Fondo** se pone una imagen de fondo, la opacidad de la ventana y el acrílico en Windows Terminal y WezTerm.
+6. En la pestaña **Terminales** (opcional) se instala, con winget, el terminal que quieras: Windows Terminal, WezTerm, Alacritty, Tabby, Warp, Hyper, ConEmu o Rio.
 
-Opcional: `TerminalSetup.exe --theme <nombre>` abre la pestaña Tema directamente en ese tema.
+Opcional: `TerminalSetup.exe --theme <nombre>` abre la pestaña Tema directamente en ese tema, y `--tab colores`, `--tab fondo` o `--tab terminales` abre esa pestaña al terminar la instalación.
 
 ### Panel izquierdo — Pasos
 
@@ -115,7 +125,7 @@ El tema de Oh My Posh (pestaña Tema) es el prompt y va en el perfil de PowerShe
 | Anterior / Siguiente, −10 / +10 | Recorre los esquemas |
 | Todos / Oscuros / Claros | Filtra por la luminosidad del fondo |
 | Buscar esquema... | Busca por nombre con sugerencias |
-| Aplicar en: Windows Terminal / WezTerm | Dónde se aplica (se desactiva el que no esté instalado) |
+| Aplicar en: Windows Terminal / WezTerm | Dónde se aplica, con la versión instalada (se desactiva el que no esté instalado) |
 | Usar estos colores | Escribe el esquema en los terminales marcados |
 | Colores por defecto | Quita el esquema: cada terminal vuelve a sus colores de fábrica |
 | Ver en web | Abre el esquema en `wezterm.org/colorschemes` |
@@ -131,7 +141,63 @@ El preview pinta el prompt del tema elegido en la pestaña Tema con la paleta de
 | Windows Terminal | Agrega el esquema a `schemes` y pone `profiles.defaults.colorScheme` en `settings.json` (estable y Preview). Avisa si algún perfil tiene su propio `colorScheme`, porque ese no cambia |
 | WezTerm | Pone `config.color_scheme = '...'` en `~/.wezterm.lua` (o `$WEZTERM_CONFIG_FILE`, o `~/.config/wezterm/wezterm.lua`). Si ya hay una línea `color_scheme` la reemplaza; si no, la agrega antes del `return config`. Si no hay configuración, crea una con el esquema y la Nerd Font |
 
-Antes del primer cambio de cada ejecución se guarda una copia `*.backup-AAAAMMDD-HHMMSS` junto al archivo. Los dos terminales recargan su configuración solos: las ventanas abiertas cambian al momento.
+Antes del primer cambio de cada ejecución se guarda una copia `*.backup-AAAAMMDD-HHMMSS` junto al archivo. Los dos terminales recargan su configuración solos: las ventanas abiertas cambian al momento. **Excepción:** si WezTerm estaba abierto antes de que existiera su configuración, no la vigila; la app lo avisa y hay que pulsar **Ctrl+Shift+R** en WezTerm (o cerrarlo y abrirlo).
+
+Debajo de las casillas, una lista desplegable muestra los **demás terminales instalados** (consola de Windows, Alacritty, Tabby, Warp, Hyper, ConEmu, Rio) con lo que admite cada uno y dónde cambiarlo a mano.
+
+### Pestaña Fondo
+
+| Control | Acción |
+|---------|--------|
+| Elegir imagen... / Sin imagen | Imagen de fondo (PNG, JPEG, GIF o BMP) |
+| Brillo de la imagen | Oscurece la imagen para que el texto se lea |
+| Opacidad de la ventana | Por debajo de 100 % se ve el escritorio detrás |
+| Desenfoque acrílico | Efecto acrílico de Windows detrás de la ventana |
+| Aplicar en: Windows Terminal / WezTerm | Dónde se aplica, con la versión instalada |
+| Aplicar fondo / Quitar fondo | Escribe o quita esas opciones |
+
+El preview pinta la imagen con su brillo y la ventana con su opacidad sobre un escritorio de ejemplo, con los colores del esquema elegido en la pestaña Colores y el prompt del tema (el acrílico no se ve en el preview). Al abrir la pestaña se cargan los valores que ya tiene WezTerm (o, si no, Windows Terminal).
+
+**Qué escribe:**
+
+| Opción | Windows Terminal (`profiles.defaults`) | WezTerm |
+|---|---|---|
+| Imagen | `backgroundImage` + `backgroundImageStretchMode: "uniformToFill"` | `config.window_background_image` |
+| Brillo | `backgroundImageOpacity` | `config.window_background_image_hsb = { brightness = … }` |
+| Opacidad | `opacity` (0–100) | `config.window_background_opacity` |
+| Acrílico | `useAcrylic: true` | `config.win32_system_backdrop = 'Acrylic'` |
+
+- La imagen se copia a `%LOCALAPPDATA%\TerminalSetup\fondos\`, así el fondo sigue aunque se borre la original.
+- La opacidad y el acrílico solo se escriben si la opacidad es menor que 100 %.
+- En WezTerm cada opción se edita en su sitio (también si ocupa varias líneas); si no existe, se agrega antes del `return config`.
+- **Quitar fondo** borra esas cinco opciones de Windows Terminal y las cuatro de WezTerm.
+- Avisa si algún perfil de Windows Terminal tiene su propio fondo u opacidad (ese no cambia) y si WezTerm usa `config.background` (capas), que reemplaza a `window_background_image`.
+
+### Pestaña Terminales
+
+Opcional. Lista los terminales que se pueden instalar con winget, si ya están instalados y su versión. Cada uno tiene su propio botón **Instalar**: solo se instala el que pulses. Los botones se activan cuando termina la instalación inicial.
+
+| Terminal | Paquete de winget | ¿Lo configura la app? |
+|---|---|---|
+| Windows Terminal | `Microsoft.WindowsTerminal` | Sí |
+| WezTerm | `wez.wezterm` | Sí |
+| Alacritty | `Alacritty.Alacritty` | No |
+| Tabby | `Eugeny.Tabby` | No |
+| Warp | `Warp.Warp` | No |
+| Hyper | `Vercel.Hyper` | No |
+| ConEmu | `Maximus5.ConEmu` | No |
+| Rio | `raphamorim.rio` | No |
+
+Si falta Windows Terminal o WezTerm, en las pestañas Colores y Fondo aparece también un botón **Instalar** junto a su casilla. Al terminar, la casilla se marca sola (Windows Terminal solo cuando ya existe su `settings.json`, es decir, después de abrirlo una vez).
+
+**Versiones:** la app detecta la versión de cada terminal (Windows Terminal con `Get-AppxPackage`, WezTerm con `wezterm --version`, los demás por las propiedades del `.exe`) y avisa antes de aplicar:
+
+| Caso | Qué hace |
+|---|---|
+| Windows 10, opacidad < 100 % sin acrílico | Activa el acrílico (en Windows 10 la transparencia de Windows Terminal solo funciona con acrílico) |
+| Windows Terminal anterior a 1.12, opacidad < 100 % sin acrílico | Activa el acrílico |
+| WezTerm anterior a 20230712 con acrílico | Aplica solo la opacidad |
+| Acrílico con opacidad 100 % en WezTerm | No lo escribe: no se vería |
 
 ---
 
@@ -250,6 +316,9 @@ Personalizar Terminal Windows/
     ├── App.xaml(.cs)
     ├── MainWindow.xaml(.cs)      # interfaz, pasos de instalación y preview
     ├── MainWindow.Colors.cs      # pestaña Colores
+    ├── MainWindow.Background.cs  # pestaña Fondo y detección de terminales
+    ├── Background.cs             # fondo en Windows Terminal y WezTerm; edición de .wezterm.lua (WezLua)
+    ├── Terminals.cs              # terminales conocidos: instalación, versión y qué admite cada uno
     ├── Setup.cs                  # detección, fuente, settings.json de WT, módulos, perfiles
     ├── Colors.cs                 # catálogo de esquemas, aplicar en Windows Terminal y WezTerm
     ├── Ansi.cs                   # intérprete de colores ANSI para el preview

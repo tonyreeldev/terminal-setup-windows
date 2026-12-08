@@ -3,3 +3,6 @@ TerminalSetup/obj/
 TerminalSetup/publish/
 *.user
 .vs/
+
+# macOS
+.DS_Store
