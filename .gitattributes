@@ -11,3 +11,4 @@
 *.dll  binary
 *.pdb  binary
 *.pri  binary
+*.icns binary

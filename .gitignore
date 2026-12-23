@@ -6,3 +6,6 @@ TerminalSetup/publish/
 
 # macOS
 .DS_Store
+
+# App de Mac compilada
+mac/OhMyPoshSetup/*.app/

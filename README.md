@@ -28,6 +28,8 @@ La versión anterior en Python (`instalar_terminal.pyw`) se mantiene en la carpe
 
 ### Versión para macOS
 
+Código y documentación técnica: [`mac/OhMyPoshSetup`](mac/OhMyPoshSetup/README.md).
+
 App nativa (SwiftUI) que hace lo mismo en la Mac con zsh, bash o fish: instala Oh My Posh, una Nerd Font y eza con Homebrew, muestra la galería de temas y aplica el tema. También cambia los colores del terminal (WezTerm, Ghostty, Kitty, Terminal y Tabby), pone un fondo con imagen, transparencia y desenfoque (WezTerm, Ghostty y Kitty) y puede instalar el terminal que quieras.
 
 | Requisitos y terminales | Elegir tema |
